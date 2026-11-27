@@ -36,3 +36,27 @@ DATABASE_URL='...' ADMIN_EMAIL='you@appbrainer.tech' ADMIN_PASSWORD='long-unique
 
 ## 5. Secrets hygiene
 - Credentials pasted into chat or tickets must be rotated (Neon: Roles, reset password).
+
+## 6. Tenant custom domains (app.<their-domain>)
+
+A shop can additionally be served on its own domain. Flow:
+
+1. Admin → tenant detail → **Custom domain** → claim `app.onepoint.com`. The API returns a TXT challenge.
+2. The shop publishes:
+   - `TXT _axiom-challenge.app.onepoint.com` = the challenge value (proves control)
+   - `A app.onepoint.com` → the VPS IP (routes traffic to us)
+3. Click **Verify DNS** (server does a DoH TXT lookup). Verified domains are stored on the tenant row.
+4. TLS + routing are automatic: a cron script on the VPS (`/etc/dokploy/axiom-sync-custom-domains.sh`, every 5 min) pulls
+   `GET /api/admin/custom-domains/routers` (x-gate-secret) and writes
+   `/etc/dokploy/traefik/dynamic/axiom-custom-domains.yml` — one router per verified domain, using the
+   `letsencrypt-http` resolver (HTTP-01, works for any domain). Traefik hot-reloads the file and issues the cert.
+
+Resolver layout in `/etc/dokploy/traefik/traefik.yml` (three resolvers):
+- `letsencrypt` — Dokploy default, **HTTP-01**, used by every other app on this server (do NOT change its challenge type)
+- `axiom-wildcard` — **DNS-01** (appbrainer.tech CF token), serves `*.axiom.appbrainer.tech` (referenced by the store's dynamic config)
+- `letsencrypt-http` — **HTTP-01**, used by the custom-domains sync file
+
+Store-side, custom domains work because: the gate matches `tenants.custom_domain` (verified only) in addition to slug hosts;
+session cookies are host-only; per-shop session keys are tenant-derived (domain-independent); and the store proxy answers CORS
+preflights for origins that resolve through the gate to the same tenant (a storefront on `onepoint.com` may call APIs on
+`app.onepoint.com` with credentials; all other origins get no CORS headers).

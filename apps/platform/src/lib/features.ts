@@ -7,6 +7,7 @@ import { PLAN_CATALOG } from "./plan-catalog";
 
 export const FEATURE_LABELS: Record<string, string> = {
   pos: "POS / Billing",
+  due_sales: "Due / Credit Sales (baki)",
   inventory: "Inventory",
   products: "Products & Catalog",
   barcodes: "Barcode Labels",

@@ -5,6 +5,7 @@ import { currentEntitlements, planAllows } from "@/lib/tenancy/entitlements";
 
 export type FeatureKey =
   | "pos"
+  | "due_sales"
   | "inventory"
   | "customers"
   | "reports"

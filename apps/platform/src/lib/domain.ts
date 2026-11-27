@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 export class DomainError extends Error {
   constructor(message: string) {
     super(message);
@@ -53,4 +55,35 @@ export function normalizePhone(raw: string): string {
   const m = /^(?:\+?880|0)?(1[3-9]\d{8})$/.exec(p);
   if (!m) throw new DomainError("Enter a valid Bangladeshi mobile number, for example 01712345678");
   return `0${m[1]}`;
+}
+
+const DOMAIN_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+/**
+ * Validate + normalize a tenant's custom domain (e.g. app.onepoint.com).
+ * Rejects URLs, ports, wildcards and any subdomain of our own ROOT_DOMAIN
+ * (those hosts already route by slug and cannot be claimed).
+ */
+export function normalizeCustomDomain(raw: string): string {
+  let host = raw.trim().toLowerCase();
+  host = host.replace(/^https?:\/\//, "").replace(/\/.*/, "").replace(/\.$/, "").split(":")[0];
+  if (host.includes("*")) throw new DomainError("Wildcard domains are not supported; add each exact host");
+  if (!DOMAIN_RE.test(host)) throw new DomainError("Enter a valid domain like app.onepoint.com");
+  const suffix = `.${rootDomain()}`;
+  if (host === rootDomain() || host.endsWith(suffix)) {
+    throw new DomainError("Use a domain outside our own — subdomains here are assigned automatically");
+  }
+  const labels = host.split(".");
+  if (labels.length < 2) throw new DomainError("Enter a valid domain like app.onepoint.com");
+  return host;
+}
+
+/** TXT record name a shop must publish to prove control of its domain. */
+export function domainChallengeName(domain: string): string {
+  return `_axiom-challenge.${domain}`;
+}
+
+/** Generate the opaque TXT challenge value for a domain claim. */
+export function newDomainToken(): string {
+  return `axiom-domain-${randomBytes(12).toString("base64url")}`;
 }

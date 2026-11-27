@@ -22,6 +22,7 @@ import { Badge, Field, Notice } from "../../../ui";
 import { SubmitButton } from "../../submit-button";
 import { ALL_FEATURES, FEATURE_LABELS } from "@/lib/features";
 import { FeaturesPanel, type FeatureRow } from "./features-panel";
+import { CustomDomainPanel } from "./custom-domain-panel";
 import { TenantInvoicesTable, TenantPaymentsTable } from "./tenant-tables";
 import { setFeatureOverridesAction } from "../../actions";
 import { OwnerResetPanel } from "./owner-reset-panel";
@@ -204,6 +205,16 @@ export default async function TenantDetail({ params, searchParams }: { params: P
             }),
           )}
         />
+      )}
+
+      {can(user.role, "tenant:domains") && live && (
+        <section className="card p-4">
+          <CustomDomainPanel
+            tenantId={id}
+            initial={{ domain: t.customDomain ?? null, status: t.customDomainStatus ?? "none", token: t.customDomainToken ?? null }}
+            canManage={can(user.role, "tenant:domains")}
+          />
+        </section>
       )}
 
       <section className="card">

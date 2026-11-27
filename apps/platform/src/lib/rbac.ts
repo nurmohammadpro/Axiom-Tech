@@ -10,11 +10,12 @@ export type Permission =
   | "tenant:cancel"
   | "tenant:provision"
   | "tenant:reset_owner"
-  | "plans:edit";
+  | "plans:edit"
+  | "tenant:domains";
 
 const MATRIX: Record<Role, readonly Permission[]> = {
-  super_admin: ["tenant:create", "tenant:payment", "tenant:suspend", "tenant:extend_trial", "tenant:change_plan", "tenant:features", "tenant:cancel", "tenant:provision", "tenant:reset_owner", "plans:edit"],
-  billing: ["tenant:create", "tenant:payment", "tenant:suspend", "tenant:extend_trial", "tenant:change_plan", "tenant:features", "tenant:provision"],
+  super_admin: ["tenant:create", "tenant:payment", "tenant:suspend", "tenant:extend_trial", "tenant:change_plan", "tenant:features", "tenant:cancel", "tenant:provision", "tenant:reset_owner", "plans:edit", "tenant:domains"],
+  billing: ["tenant:create", "tenant:payment", "tenant:suspend", "tenant:extend_trial", "tenant:change_plan", "tenant:features", "tenant:provision", "tenant:domains"],
   support: ["tenant:extend_trial", "tenant:reset_owner"],
 };
 

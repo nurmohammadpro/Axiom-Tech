@@ -4,6 +4,7 @@
  */
 const STARTER = [
   "pos",
+  "due_sales",
   "inventory",
   "products",
   "barcodes",

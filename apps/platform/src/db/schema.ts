@@ -77,6 +77,13 @@ export const tenants = pgTable(
     dbUrlEncrypted: text("db_url_encrypted"),
     /** Per-shop feature overrides over the plan: true = grant, false = revoke, absent = inherit. */
     featureOverrides: jsonb("feature_overrides").$type<Record<string, boolean>>().notNull().default({}),
+    /** Custom domain (e.g. app.onepoint.com) this shop is served on, in addition to <slug>.<ROOT_DOMAIN>. */
+    customDomain: text("custom_domain"),
+    /** Domain lifecycle: none -> pending (set, awaiting DNS) -> verified -> failed. */
+    customDomainStatus: text("custom_domain_status").notNull().default("none"),
+    /** TXT challenge value the shop must publish at _axiom-challenge.<custom_domain>. */
+    customDomainToken: text("custom_domain_token"),
+    customDomainVerifiedAt: timestamp("custom_domain_verified_at", { withTimezone: true }),
     provisionedAt: timestamp("provisioned_at", { withTimezone: true }),
     createdBy: uuid("created_by").references(() => platformUsers.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

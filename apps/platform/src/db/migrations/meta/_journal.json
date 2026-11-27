@@ -43,6 +43,13 @@
       "when": 1793440473895,
       "tag": "0005_plans_soft_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793440473896,
+      "tag": "0006_tenant_custom_domains",
+      "breakpoints": true
     }
   ]
 }

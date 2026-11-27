@@ -37,6 +37,33 @@ function blockedResponse(req: NextRequest, status: number, code: string, message
 const needsSession = (path: string) =>
   path.startsWith("/api/dashboard") || path.startsWith("/api/admin") || path.startsWith("/dashboard");
 
+/**
+ * CORS for the wholesale/retail bridge: a tenant's own storefront (e.g.
+ * onepoint.com) may call this shop's APIs served at app.onepoint.com. An
+ * Origin is trusted only when its host resolves through the gate to the SAME
+ * tenant as the request host — every other origin gets no CORS headers.
+ */
+async function corsForTenant(
+  request: NextRequest,
+  resolveTenant: (host: string) => Promise<string | null>,
+): Promise<{ tenantId: string | null; origin: string | null }> {
+  const origin = request.headers.get("origin");
+  if (!origin) return { tenantId: null, origin: null };
+  let originHost: string;
+  try {
+    originHost = new URL(origin).host;
+  } catch {
+    return { tenantId: null, origin: null };
+  }
+  const requestHost = (request.headers.get("host") ?? "").toLowerCase();
+  if (originHost === requestHost) return { tenantId: null, origin: null };
+  try {
+    return { tenantId: await resolveTenant(originHost), origin };
+  } catch {
+    return { tenantId: null, origin: null };
+  }
+}
+
 export default async function proxy(request: NextRequest) {
   const fwd = new Headers(request.headers);
   fwd.delete(TENANT_HEADER);
@@ -44,17 +71,44 @@ export default async function proxy(request: NextRequest) {
   let tenantId = SINGLE_TENANT_ID;
   let validAfter = 0;
 
+  // Preflight first: answer same-tenant origins, ignore everything else.
+  if (request.method === "OPTIONS" && request.headers.get("origin")) {
+    const store = await gateClient();
+    const { tenantId: originTenant } = await corsForTenant(request, async (h) => {
+      const s = await store.resolve(h);
+      return s.kind === "allowed" ? s.tenantId : null;
+    });
+    if (!originTenant) return new NextResponse(null, { status: 204 });
+    return new NextResponse(null, {
+      status: 204,
+      headers: {
+        "access-control-allow-origin": request.headers.get("origin")!,
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS",
+        "access-control-allow-headers": "content-type,x-session-token,x-axiom-tenant",
+        "access-control-max-age": "86400",
+        vary: "Origin",
+      },
+    });
+  }
+
   if (tenancyMode() === "multi") {
     const host = request.headers.get("host");
     if (!host) return blockedResponse(request, 404, "unknown_shop", "No shop exists at this address.");
     try {
-      const shop = await gateClient().resolve(host);
+      const store = await gateClient();
+      const shop = await store.resolve(host);
       if (shop.kind === "unknown") return blockedResponse(request, 404, "unknown_shop", "No shop exists at this address.");
       if (shop.kind === "blocked") {
         return blockedResponse(request, 402, shop.reason, REASONS[shop.reason] ?? "This shop is not available right now.");
       }
       tenantId = shop.tenantId;
       validAfter = shop.sessionsValidAfter;
+      // CORS: echo the origin only when it belongs to this same tenant.
+      const { tenantId: originTenant, origin } = await corsForTenant(request, async (h) => {
+        const s2 = await store.resolve(h);
+        return s2.kind === "allowed" && s2.tenantId === tenantId ? s2.tenantId : null;
+      });
       const feature = featureForPath(request.nextUrl.pathname);
       if (feature && !planAllows(fromShop(shop), feature)) {
         if (request.nextUrl.pathname.startsWith("/api/")) {
@@ -64,6 +118,9 @@ export default async function proxy(request: NextRequest) {
         url.pathname = "/dashboard/upgrade";
         url.search = `?feature=${encodeURIComponent(feature)}`;
         return NextResponse.redirect(url);
+      }
+      if (origin && originTenant) {
+        fwd.set("x-axiom-cors-origin", origin);
       }
     } catch (e) {
       if (e instanceof GateUnavailableError) {
@@ -87,7 +144,14 @@ export default async function proxy(request: NextRequest) {
       return NextResponse.redirect(url);
     }
   }
-  return NextResponse.next({ request: { headers: fwd } });
+  const res = NextResponse.next({ request: { headers: fwd } });
+  const corsOrigin = fwd.get("x-axiom-cors-origin");
+  if (corsOrigin) {
+    res.headers.set("access-control-allow-origin", corsOrigin);
+    res.headers.set("access-control-allow-credentials", "true");
+    res.headers.set("vary", "Origin");
+  }
+  return res;
 }
 
 export const config = {

@@ -1,5 +1,5 @@
 import { addDays } from "date-fns";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { plans, tenants } from "@/db/schema";
 import { GRACE_DAYS, slugFromHost } from "./domain";
@@ -31,12 +31,17 @@ export interface GateResult {
  */
 export async function getGate(host: string, now = new Date()): Promise<GateResult> {
   const slug = slugFromHost(host);
-  if (!slug) return { found: false, allowed: false, reason: "unknown_shop" };
-  const [row] = await db
-    .select({ t: tenants, p: plans })
-    .from(tenants)
-    .innerJoin(plans, eq(plans.id, tenants.planId))
-    .where(eq(tenants.slug, slug));
+  const [row] = slug
+    ? await db
+        .select({ t: tenants, p: plans })
+        .from(tenants)
+        .innerJoin(plans, eq(plans.id, tenants.planId))
+        .where(eq(tenants.slug, slug))
+    : await db
+        .select({ t: tenants, p: plans })
+        .from(tenants)
+        .innerJoin(plans, eq(plans.id, tenants.planId))
+        .where(and(eq(tenants.customDomain, host.toLowerCase().split(":")[0]), eq(tenants.customDomainStatus, "verified")));
   if (!row) return { found: false, allowed: false, reason: "unknown_shop" };
   const { t, p } = row;
 
