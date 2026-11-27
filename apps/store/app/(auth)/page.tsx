@@ -64,6 +64,12 @@ export default function SignIn() {
           {pending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        Bought a device from us?{" "}
+        <a href="/warranty" className="text-primary underline-offset-4 hover:underline">
+          Check your warranty
+        </a>
+      </p>
     </div>
   );
 }

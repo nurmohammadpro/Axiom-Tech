@@ -623,6 +623,92 @@ export const getCustomers = (search?: string, channel?: string) => {
 };
 export const getInventory = () => api<InventoryItem[]>("/api/dashboard/inventory");
 
+// Receivables (baki)
+export interface Receivable {
+  id: string;
+  saleNumber: string;
+  invoiceNumber: string;
+  customerName: string;
+  customerPhone: string;
+  storeId: string | null;
+  channel: string;
+  totalAmount: number;
+  paidAmount: number;
+  dueAmount: number;
+  createdAt: string | null;
+  note?: string | null;
+  source?: "sale" | "manual";
+}
+
+export interface ReceivablesSummary {
+  count: number;
+  totalDue: number;
+  totalBilled: number;
+  totalCollected: number;
+}
+
+export interface ReceivablesResponse {
+  receivables: Receivable[];
+  summary: ReceivablesSummary;
+}
+
+export interface LedgerEntry {
+  date: string;
+  invoiceNumber: string;
+  description: string;
+  debit: number;
+  credit: number;
+  balance: number;
+}
+
+export interface LedgerDue {
+  source: "sale" | "manual";
+  id: string;
+  label: string;
+  dueAmount: number;
+  date: string;
+}
+
+export interface CustomerLedgerResponse {
+  customer: { name: string | null; phone: string | null };
+  entries: LedgerEntry[];
+  summary: { billed: number; paid: number; outstanding: number; salesCount: number };
+  dues: LedgerDue[];
+}
+
+export const getReceivables = (q?: string) =>
+  api<ReceivablesResponse>(`/api/dashboard/receivables${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+
+export const collectReceivable = (data: {
+  saleId?: string;
+  receivableId?: string;
+  method?: string;
+  amount: number;
+  reference?: string;
+}) =>
+  api<{ success: boolean }>("/api/dashboard/receivables", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+
+export const addManualReceivable = (data: {
+  customerName: string;
+  customerPhone?: string;
+  amount: number;
+  note?: string;
+  incurredAt?: string;
+}) =>
+  api<{ success: boolean }>("/api/dashboard/receivables/manual", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+
+export const getCustomerLedger = (customer: string) =>
+  api<CustomerLedgerResponse>(
+    `/api/dashboard/receivables/ledger?customer=${encodeURIComponent(customer)}`,
+  );
+
+
 // Locations / warehouses
 export const getLocations = () => api<Location[]>("/api/dashboard/locations");
 export const createLocation = (data: {
@@ -1110,6 +1196,8 @@ export interface CommitSaleInput {
     warrantyPolicyId?: number | null;
   }[];
   payments?: { method: string; amount: number; reference?: string }[];
+  /** Optional loyalty redemption: points spent as a discount on this sale. */
+  loyaltyRedeem?: { points: number };
 }
 export interface CommitSaleResult {
   sale: {
@@ -1123,12 +1211,26 @@ export interface CommitSaleResult {
     totalAmount: number;
     paidAmount: number;
     changeAmount: number;
+    /** Outstanding baki when the sale was underpaid (due_sales feature). */
+    dueAmount?: number;
     currency: string;
     createdAt: string;
   };
   verificationCode: string;
   warranties: { unitId: string | null; expiresAt: string | null }[];
 }
+/** Quick-sale lines: typed-in unlisted items (no variantId/unitId). */
+export interface QuickSaleInput extends Omit<CommitSaleInput, "lines" | "loyaltyRedeem" | "customer"> {
+  customer?: { name?: string; phone?: string; email?: string };
+  lines: {
+    productName: string;
+    quantity: number;
+    unitPrice: number;
+    discountAmount?: number;
+    costPrice?: number;
+  }[];
+}
+export type QuickSaleResult = CommitSaleResult;
 
 export const getPosCatalog = (params?: Record<string, string>) => {
   const qs = params ? "?" + new URLSearchParams(params).toString() : "";
@@ -1139,6 +1241,29 @@ export const barcodeLookup = (code: string) =>
   api<BarcodeLookup>("/api/barcode/lookup/" + encodeURIComponent(code));
 export const commitSale = (data: CommitSaleInput) =>
   api<CommitSaleResult>("/api/sales/commit", { method: "POST", body: JSON.stringify(data) });
+export const commitQuickSale = (data: QuickSaleInput) =>
+  api<QuickSaleResult>("/api/sales/quick-sale", { method: "POST", body: JSON.stringify(data) });
+
+// ── Permissions / plan features ──
+
+export interface PermissionsResponse {
+  role: string;
+  permissions: Record<string, boolean>;
+  /** Plan feature keys enabled for this shop; `null` = all enabled (single mode). */
+  features: string[] | null;
+}
+export const getPermissions = () => api<PermissionsResponse>("/api/auth/permissions");
+
+// ── Loyalty (POS redemption lookup) ──
+
+export interface LoyaltyLookup {
+  found: boolean;
+  name?: string;
+  phone?: string;
+  points: number;
+}
+export const getLoyaltyPoints = (phone: string) =>
+  api<LoyaltyLookup>(`/api/pos/loyalty?phone=${encodeURIComponent(phone)}`);
 
 export const updateStaff = (id: string, data: StaffInput) =>
   api<StaffMember>(`/api/dashboard/staff/${id}`, { method: "PATCH", body: JSON.stringify(data) });

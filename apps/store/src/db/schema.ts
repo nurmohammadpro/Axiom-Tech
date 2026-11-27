@@ -677,6 +677,8 @@ export const sales = pgTable("sales", {
   taxAmount: integer("tax_amount").notNull().default(0),
   totalAmount: integer("total_amount").notNull(),
   paidAmount: integer("paid_amount").notNull(),
+  /** Baki: total minus collected; settled via receivable collections. */
+  dueAmount: integer("due_amount").notNull().default(0),
   changeAmount: integer("change_amount").notNull().default(0),
   currency: text("currency").notNull().default("BDT"),
   verificationTokenHash: text("verification_token_hash"),
@@ -709,6 +711,34 @@ export const saleLines = pgTable("sale_lines", {
   discountAmount: integer("discount_amount").default(0),
   taxAmount: integer("tax_amount").default(0),
   lineTotal: integer("line_total").notNull(),
+});
+
+// Legacy dues that predate the app — receivables not tied to any sale, kept
+// outside the sales tables so revenue stats are never polluted.
+export const manualReceivables = pgTable("manual_receivables", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  customerId: uuid("customer_id").references(() => customers.id),
+  customerName: text("customer_name").notNull(),
+  customerPhone: text("customer_phone"),
+  amount: integer("amount").notNull(),
+  paidAmount: integer("paid_amount").notNull().default(0),
+  note: text("note"),
+  incurredAt: timestamp("incurred_at", { withTimezone: true }).notNull().defaultNow(),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const manualReceivablePayments = pgTable("manual_receivable_payments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  receivableId: uuid("receivable_id")
+    .notNull()
+    .references(() => manualReceivables.id, { onDelete: "cascade" }),
+  method: text("method").notNull(),
+  amount: integer("amount").notNull(),
+  reference: text("reference"),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const salePayments = pgTable("sale_payments", {

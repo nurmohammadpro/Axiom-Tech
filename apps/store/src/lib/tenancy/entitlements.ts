@@ -51,6 +51,7 @@ const SEGMENT_FEATURE: Record<string, string> = {
   expenses: "expenses",
   hr: "hr",
   procurement: "purchases",
+  receivables: "due_sales",
   purchases: "purchases",
   returns: "returns",
   suppliers: "suppliers",

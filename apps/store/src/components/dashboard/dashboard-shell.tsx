@@ -11,6 +11,7 @@ import {
   ScanLine,
   ShoppingBag,
   Banknote,
+  HandCoins,
   Receipt,
   Users,
   Truck,
@@ -67,6 +68,7 @@ const groups: Group[] = [
     items: [
       { to: "/dashboard/cash", label: "Cash drawer", icon: Banknote, featureKey: "cash" },
       { to: "/dashboard/expenses", label: "Expenses", icon: Receipt, featureKey: "expenses" },
+      { to: "/dashboard/receivables", label: "Receivables", icon: HandCoins, featureKey: "due_sales" },
       { to: "/dashboard/reports", label: "Reports", icon: FileText, featureKey: "reports" },
     ],
   },

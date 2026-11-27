@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { getScope, requireStaff } from "@/lib/authz";
+import { currentEntitlements, planAllows } from "@/lib/tenancy/entitlements";
 import { locations } from "@/db/schema";
 import { db, txDb } from "@/db";
 import {
@@ -15,6 +16,7 @@ import {
   saleLines,
   salePayments,
   sales,
+  users,
   warranties,
   warrantyPolicies,
 } from "@/db/schema";
@@ -55,6 +57,8 @@ interface CommitBody {
   customer?: { name?: string; phone?: string; email?: string };
   lines: CommitLine[];
   payments?: { method: string; amount: number; reference?: string }[];
+  /** Optional loyalty redemption: points spent as a discount on this sale. */
+  loyaltyRedeem?: { points: number };
 }
 
 /**
@@ -410,16 +414,85 @@ export async function POST(request: NextRequest) {
         store,
       );
 
-      const payments = body.payments?.length
-        ? body.payments
-        : [{ method: "cash", amount: totals.totalAmount }];
-      const paidAmount = payments.reduce((s, p) => s + p.amount, 0);
-      if (paidAmount < totals.totalAmount) {
-        throw new Error(
-          `Payment ${paidAmount} is less than total ${totals.totalAmount} (due sales are not supported)`,
+      // Loyalty redemption: points are spent as a sale-level discount, folded
+      // into discountAmount (no dedicated column). Validated and debited inside
+      // this transaction so a double-spend cannot slip through a replay race.
+      let loyaltyDiscount = 0;
+      let loyaltyPointsRedeemed = 0;
+      if (body.loyaltyRedeem) {
+        if (!store.loyaltyEnabled) {
+          throw new Error("Loyalty program is not enabled for this shop");
+        }
+        if (!customerPhone) {
+          throw new Error("Loyalty redemption requires a customer with a phone number");
+        }
+        const points = Math.floor(body.loyaltyRedeem.points ?? 0);
+        if (!Number.isInteger(points) || points <= 0) {
+          throw new Error("Invalid loyalty redemption amount");
+        }
+        const minRedeem = store.minRedemption ?? 0;
+        if (points < minRedeem) {
+          throw new Error(`Minimum redemption is ${minRedeem} points`);
+        }
+        // FOR UPDATE: two tills redeeming the same member's balance concurrently
+        // must not both pass the balance check (double-spend).
+        const [member] = await tx
+          .select()
+          .from(users)
+          .where(eq(users.phone, customerPhone))
+          .for("update")
+          .limit(1);
+        if (!member) {
+          throw new Error(`No loyalty member found for ${customerPhone}`);
+        }
+        const balance = member.loyaltyPoints ?? 0;
+        if (points > balance) {
+          throw new Error(`Cannot redeem ${points} points — balance is ${balance}`);
+        }
+        // The redemption discount can never exceed what is left after the
+        // regular line discounts.
+        loyaltyDiscount = Math.min(
+          Math.floor(points * (store.redemptionRate ?? 0)),
+          totals.totalAmount,
         );
+        loyaltyPointsRedeemed = points;
+        await tx
+          .update(users)
+          .set({ loyaltyPoints: balance - points, updatedAt: now })
+          .where(eq(users.id, member.id));
       }
-      const changeAmount = paidAmount - totals.totalAmount;
+
+      // Redemption folds into the sale-level discount: the customer pays the
+      // line-discounted total minus the redeemed value.
+      const finalTotals = loyaltyDiscount
+        ? {
+            ...totals,
+            discountAmount: totals.discountAmount + loyaltyDiscount,
+            totalAmount: totals.totalAmount - loyaltyDiscount,
+          }
+        : totals;
+
+      const submittedPayments = body.payments ?? [];
+      const payments = submittedPayments.length
+        ? submittedPayments
+        : [{ method: "cash", amount: finalTotals.totalAmount }];
+      const paidAmount = payments.reduce((s, p) => s + p.amount, 0);
+      let dueAmount = 0;
+      if (paidAmount < finalTotals.totalAmount) {
+        // Baki sale: taking less than the total is allowed only when the shop
+        // has the due_sales feature, and only with a customer attached.
+        const ent = await currentEntitlements();
+        if (!planAllows(ent, "due_sales")) {
+          throw new Error(
+            `Payment ${paidAmount} is less than total ${finalTotals.totalAmount} (due sales are not enabled for this shop)`,
+          );
+        }
+        if (!customerPhone || customerName === "Walk-in") {
+          throw new Error("Due (baki) sales require a customer with a name and phone number");
+        }
+        dueAmount = finalTotals.totalAmount - paidAmount;
+      }
+      const changeAmount = paidAmount - finalTotals.totalAmount;
 
       // For "All locations" sales the warehouse shown on the receipt/orders list
       // is the location of the first unit actually sold.
@@ -440,11 +513,12 @@ export async function POST(request: NextRequest) {
           registerSessionId: body.registerSessionId ?? null,
           cashierId: cashierId || null,
           status: "completed",
-          subtotal: totals.subtotal,
-          discountAmount: totals.discountAmount,
-          taxAmount: totals.taxAmount,
-          totalAmount: totals.totalAmount,
+          subtotal: finalTotals.subtotal,
+          discountAmount: finalTotals.discountAmount,
+          taxAmount: finalTotals.taxAmount,
+          totalAmount: finalTotals.totalAmount,
           paidAmount,
+          dueAmount,
           changeAmount,
           currency: store.currency,
           verificationTokenHash,
@@ -664,8 +738,11 @@ export async function POST(request: NextRequest) {
         metadata: {
           saleNumber,
           invoiceNumber,
-          totalAmount: totals.totalAmount,
+          totalAmount: finalTotals.totalAmount,
           lineCount: plans.length,
+          ...(loyaltyPointsRedeemed > 0
+            ? { loyaltyPointsRedeemed, loyaltyDiscount }
+            : {}),
         },
       });
 

@@ -114,6 +114,21 @@ export function useCustomers(search?: string, channel?: string) {
   });
 }
 
+export function useReceivables(q?: string) {
+  return useQuery({
+    queryKey: ["receivables", q ?? ""],
+    queryFn: () => api.getReceivables(q),
+  });
+}
+
+export function useCustomerLedger(customer: string | null) {
+  return useQuery({
+    queryKey: ["receivables", "ledger", customer],
+    queryFn: () => api.getCustomerLedger(customer!),
+    enabled: Boolean(customer),
+  });
+}
+
 export function useInventory() {
   return useQuery({
     queryKey: ["dashboard", "inventory"],
