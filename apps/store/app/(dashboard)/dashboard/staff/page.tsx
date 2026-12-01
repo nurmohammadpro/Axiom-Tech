@@ -6,6 +6,7 @@ import { Card, Pill, Stat, Table } from "@/components/dashboard/dashboard-shell"
 import { Button } from "@/components/ui/button";
 import { TabStrip } from "@/components/dashboard/tab-strip";
 import { Input } from "@/components/ui/input";
+import { NativeInput } from "@/components/ui/native-controls";
 import {
   Select,
   SelectContent,
@@ -295,7 +296,7 @@ export default function Staff() {
     </label>
   );
   const textInput = (key: keyof FormState, type = "text") => (
-    <input
+    <NativeInput
       type={type}
       value={form[key] as string}
       onChange={(e) => set(key, e.target.value as never)}
@@ -370,15 +371,15 @@ export default function Staff() {
                     </div>
                   )}
                 </div>
-                <button onClick={closeForm} className="text-muted-foreground hover:text-foreground">
+                <Button onClick={closeForm} className="text-muted-foreground hover:text-foreground">
                   <X size={14} />
-                </button>
+                </Button>
               </div>
 
               {/* Section tabs */}
               <div className="mt-2 flex flex-wrap items-center gap-1">
                 {SECTIONS.map((s) => (
-                  <button
+                  <Button
                     key={s}
                     onClick={() => setSection(s)}
                     className={
@@ -389,7 +390,7 @@ export default function Staff() {
                     }
                   >
                     {s}
-                  </button>
+                  </Button>
                 ))}
               </div>
 
@@ -477,7 +478,7 @@ export default function Staff() {
                     )}
                     {label(
                       "Status",
-                      <button
+                      <Button
                         type="button"
                         onClick={() => set("isActive", !form.isActive)}
                         className={`mt-1 w-fit rounded border px-3 py-1.5 text-xs ${
@@ -487,7 +488,7 @@ export default function Staff() {
                         }`}
                       >
                         {form.isActive ? "Active" : "Inactive"}
-                      </button>,
+                      </Button>,
                     )}
                   </div>
                 )}
@@ -497,7 +498,7 @@ export default function Staff() {
                     {form.education.map((e, i) => (
                       <div key={i} className="grid gap-2 md:grid-cols-4">
                         {["degree", "institution", "year", "result"].map((k) => (
-                          <input
+                          <NativeInput
                             key={k}
                             placeholder={k}
                             value={(e as Record<string, string>)[k] ?? ""}
@@ -512,7 +513,7 @@ export default function Staff() {
                             className={inputCls}
                           />
                         ))}
-                        <button
+                        <Button
                           type="button"
                           onClick={() =>
                             set(
@@ -523,16 +524,16 @@ export default function Staff() {
                           className="w-fit text-xs text-sale hover:underline"
                         >
                           Remove
-                        </button>
+                        </Button>
                       </div>
                     ))}
-                    <button
+                    <Button
                       type="button"
                       onClick={() => set("education", [...form.education, {}])}
                       className="flex items-center gap-1 text-xs text-primary hover:underline"
                     >
                       <Plus size={11} /> Add education
-                    </button>
+                    </Button>
                   </div>
                 )}
 
@@ -541,7 +542,7 @@ export default function Staff() {
                     {form.experience.map((e, i) => (
                       <div key={i} className="grid gap-2 md:grid-cols-4">
                         {["company", "role", "from", "to"].map((k) => (
-                          <input
+                          <NativeInput
                             key={k}
                             placeholder={k}
                             value={(e as Record<string, string>)[k] ?? ""}
@@ -556,7 +557,7 @@ export default function Staff() {
                             className={inputCls}
                           />
                         ))}
-                        <button
+                        <Button
                           type="button"
                           onClick={() =>
                             set(
@@ -567,16 +568,16 @@ export default function Staff() {
                           className="w-fit text-xs text-sale hover:underline"
                         >
                           Remove
-                        </button>
+                        </Button>
                       </div>
                     ))}
-                    <button
+                    <Button
                       type="button"
                       onClick={() => set("experience", [...form.experience, {}])}
                       className="flex items-center gap-1 text-xs text-primary hover:underline"
                     >
                       <Plus size={11} /> Add experience
-                    </button>
+                    </Button>
                   </div>
                 )}
 
@@ -689,14 +690,14 @@ export default function Staff() {
                     {s.isActive ? "Active" : "Inactive"}
                   </Pill>,
                   <div key="e" className="flex items-center gap-3">
-                    <button
+                    <Button
                       onClick={() => openEdit(s)}
                       className="flex items-center gap-1 text-primary hover:underline"
                     >
                       <Pencil size={12} /> Edit
-                    </button>
+                    </Button>
                     {isOwner && (
-                      <button
+                      <Button
                         onClick={async () => {
                           if (!(await confirmDialog({ title: "Remove staff", description: `Remove ${s.firstName} ${s.lastName}? This cannot be undone.` }))) return;
                           try {
@@ -715,7 +716,7 @@ export default function Staff() {
                         className="flex items-center gap-1 text-sale hover:underline"
                       >
                         <Trash2 size={12} />
-                      </button>
+                      </Button>
                     )}
                   </div>,
                 ])}

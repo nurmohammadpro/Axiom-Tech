@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { Button } from "@/app/ui";
 
 /**
  * Submit button for server-action forms: disables while pending (blocks
@@ -9,7 +10,7 @@ import { useFormStatus } from "react-dom";
  */
 export function SubmitButton({
   children,
-  className = "btn btn-primary",
+  className = "",
   pendingLabel = "Working…",
   confirm,
   name,
@@ -27,7 +28,7 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
+    <Button
       type="submit"
       name={name}
       value={value}
@@ -36,9 +37,10 @@ export function SubmitButton({
       onClick={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();
       }}
+      primary
       className={className}
     >
       {pending ? pendingLabel : children}
-    </button>
+    </Button>
   );
 }

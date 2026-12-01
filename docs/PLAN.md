@@ -30,9 +30,9 @@ trial -> payment recorded + Activate to Production -> active; trial expiry / non
 UI/UX updates from Nur slot in as supplied.
 
 ## Domain recommendation
-- Do not use axiompos.app: it belongs to the separate AxiomPOS retail product (own wildcard, own brand).
-- Best: a dedicated product domain (e.g. axiomtech.app) with `*.axiomtech.app` for shops, `admin.axiomtech.app` for the platform, "by AppBrainer" in the footer; appbrainer.tech stays the corporate owner/marketing parent.
-- If no new domain: `*.axiom.appbrainer.tech` (shops) and `admin.axiom.appbrainer.tech`.
+- Test deployment: use `axiompos.app`, with `app.axiompos.app` as the test tenant endpoint and `admin.axiompos.app` for the control plane.
+- Future commercial deployment: purchase a dedicated product domain such as `axiomtech.app`; keep the same topology with `*.axiomtech.app` for shops and `admin.axiomtech.app` for the platform.
+- The domain is configuration, not application logic: change `ROOT_DOMAIN`, `PLATFORM_URL`, DNS, and TLS routing per deployment.
 - Wildcard TLS needs DNS-01 (Cloudflare API token in Dokploy/Traefik).
 
 ## Status 2026-10-10

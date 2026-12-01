@@ -67,7 +67,7 @@ The store code was imported once into `apps/store` without history or data, then
 8. **UI and UX:** updates arrive from Nur later and slot in as supplied.
 9. **Internal API:** signed routes for health, usage counters, owner bootstrap and impersonation.
 
-Domain recommendation: do not use axiompos.app, which is the separate AxiomPOS retail product. Use a dedicated product domain (for example axiomtech.app) with shops at `*.axiomtech.app` and the platform at `admin.axiomtech.app`, branded "by AppBrainer"; appbrainer.tech stays the corporate parent. Without a new domain, use `*.axiom.appbrainer.tech`. Wildcard TLS needs a Cloudflare DNS token in Traefik.
+Test deployment uses `axiompos.app`: `app.axiompos.app` is the test tenant endpoint and `admin.axiompos.app` is the control plane. For the commercial launch, move the same configuration to the purchased product domain (for example `axiomtech.app`) without changing tenant isolation or application logic. Wildcard TLS needs a Cloudflare DNS token in Traefik.
 
 ## Roadmap
 
@@ -108,6 +108,6 @@ Security note: the GitHub token shared in chat was used only to clone, is not st
 - [x] Hosting: Hostinger KVM 2 with Dokploy (approved)
 - [x] Subdomain per shop (approved)
 - [x] 7-day trial for self-signup and admin-created shops; admin activates paid shops directly (approved)
-- [x] Root domain: new dedicated domain (recommended) or `*.axiom.appbrainer.tech`; not axiompos.app
+- [x] Root domain is configurable; current test target is `axiompos.app`
 - [x] BDT price points: sign-up fee and monthly price per plan
 - [x] Allow the Claude GitHub App on the Axiom Tech repo so pushes work

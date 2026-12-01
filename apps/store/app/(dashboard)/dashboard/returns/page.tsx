@@ -23,6 +23,8 @@ import {
 import { toast } from "sonner";
 import { bdt } from "@/lib/utils";
 import { SortableTable } from "@/components/dashboard/sortable-table";
+import { Button } from "@/components/ui/button";
+import { NativeInput, NativeSelect, NativeTextarea } from "@/components/ui/native-controls";
 
 const statusConfig: Record<
   string,
@@ -179,7 +181,7 @@ export default function Returns() {
                   { id: "in_store", label: "In-store", count: inStoreReturns.length },
                 ] as const
               ).map((t) => (
-                <button
+                <Button
                   key={t.id}
                   onClick={() => setChannelTab(t.id)}
                   className={
@@ -200,14 +202,14 @@ export default function Returns() {
                   >
                     {t.count}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
           <div className="flex items-center gap-2">
             {visible.length > 0 && (
               <>
-                <button
+                <Button
                   onClick={() => {
                     generatePDF({
                       title: `${channelTab === "online" ? "Online" : "In-Store"} Returns Report`,
@@ -243,8 +245,8 @@ export default function Returns() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> PDF
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     downloadCSV(
                       [
@@ -274,15 +276,15 @@ export default function Returns() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> CSV
-                </button>
+                </Button>
               </>
             )}
-            <button
+            <Button
               onClick={() => setShowCreate(true)}
               className="flex items-center gap-1.5 rounded bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
             >
               <Plus size={13} /> New In-store Return
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -420,7 +422,7 @@ export default function Returns() {
                   className: "text-right",
                   render: (_v, row) => (
                     <div className="flex items-center justify-end gap-2">
-                      <button
+                      <Button
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedReturn(row);
@@ -429,9 +431,9 @@ export default function Returns() {
                         className="text-primary hover:underline"
                       >
                         View
-                      </button>
+                      </Button>
                       {row.channel !== "online" && row.saleLineId != null && (
-                        <button
+                        <Button
                           onClick={(e) => {
                             e.stopPropagation();
                             setEditingReturn(row);
@@ -439,7 +441,7 @@ export default function Returns() {
                           className="flex items-center gap-1 text-primary hover:underline"
                         >
                           <Pencil size={11} /> Edit
-                        </button>
+                        </Button>
                       )}
                     </div>
                   ),
@@ -575,12 +577,12 @@ function ReturnDetailsModal({
               </div>
             </div>
           </div>
-          <button
+          <Button
             onClick={onClose}
             className="grid h-8 w-8 place-items-center text-muted-foreground hover:text-foreground"
           >
             <XCircle size={18} />
-          </button>
+          </Button>
         </div>
 
         <div className="p-5">
@@ -662,7 +664,7 @@ function ReturnDetailsModal({
             <div className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
               Admin Notes
             </div>
-            <textarea
+            <NativeTextarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full rounded border border-border bg-surface px-3 py-2 text-sm"
@@ -687,7 +689,7 @@ function ReturnDetailsModal({
                     <label className="mb-1 block text-[10px] uppercase tracking-widest text-muted-foreground">
                       Amount (৳)
                     </label>
-                    <input
+                    <NativeInput
                       type="number"
                       min="0"
                       value={refundAmountInput}
@@ -699,7 +701,7 @@ function ReturnDetailsModal({
                     <label className="mb-1 block text-[10px] uppercase tracking-widest text-muted-foreground">
                       Payment Method
                     </label>
-                    <select
+                    <NativeSelect
                       value={refundMethod}
                       onChange={(e) => setRefundMethod(e.target.value)}
                       className="w-full rounded border border-border bg-background px-3 py-1.5 text-sm"
@@ -707,16 +709,16 @@ function ReturnDetailsModal({
                       <option value="cash">Cash</option>
                       <option value="card">Card</option>
                       <option value="mobile">Mobile</option>
-                    </select>
+                    </NativeSelect>
                   </div>
                 </div>
-                <button
+                <Button
                   onClick={handleIssueRefund}
                   disabled={saving || issuingRefund || parseFloat(refundAmountInput || "0") <= 0}
                   className="rounded bg-emerald-600 px-3 py-1.5 text-xs text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
                   {issuingRefund ? "Issuing…" : "Issue Refund"}
-                </button>
+                </Button>
                 <div className="mt-2 text-[10px] text-muted-foreground">
                   {returnData.saleLineId || returnData.exchangeOrderId
                     ? "Restores the returned item to stock automatically."
@@ -727,55 +729,55 @@ function ReturnDetailsModal({
 
             <div className="flex flex-wrap gap-2">
               {returnData.channel !== "online" && returnData.saleLineId != null && (
-                <button
+                <Button
                   onClick={() => onEdit(returnData)}
                   className="flex items-center gap-1 rounded border border-border px-3 py-1.5 text-xs text-primary hover:bg-surface"
                 >
                   <Pencil size={11} /> Edit with Counter Modal
-                </button>
+                </Button>
               )}
               {returnData.status === "pending" && (
                 <>
-                  <button
+                  <Button
                     onClick={() => handleUpdateStatus("approved")}
                     disabled={saving}
                     className="rounded bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                   >
                     Approve
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => handleUpdateStatus("rejected")}
                     disabled={saving}
                     className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-surface disabled:opacity-50"
                   >
                     Reject
-                  </button>
+                  </Button>
                 </>
               )}
               {(returnData.status === "approved" || returnData.status === "processing") && (
                 <>
-                  <button
+                  <Button
                     onClick={() => handleUpdateStatus("processing")}
                     disabled={saving}
                     className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-surface disabled:opacity-50"
                   >
                     Processing
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => handleUpdateStatus("awaiting_parts")}
                     disabled={saving}
                     className="rounded border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-surface disabled:opacity-50"
                   >
                     Awaiting Parts
-                  </button>
+                  </Button>
                   {!canIssueRefund && (
-                    <button
+                    <Button
                       onClick={() => handleUpdateStatus("completed")}
                       disabled={saving}
                       className="rounded bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                     >
                       Complete
-                    </button>
+                    </Button>
                   )}
                 </>
               )}

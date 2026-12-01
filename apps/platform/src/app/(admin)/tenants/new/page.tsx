@@ -5,7 +5,7 @@ import { rootDomain, taka } from "@/lib/domain";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
 import { createTenantAction } from "../../actions";
-import { Field, Notice } from "../../../ui";
+import { Button, Field, Input, Notice, Select } from "../../../ui";
 
 export default async function NewTenantPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await requireUser();
@@ -17,19 +17,19 @@ export default async function NewTenantPage({ searchParams }: { searchParams: Pr
       <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>Starts a 7-day trial. Activate it once the sign-up fee and first month are paid.</p>
       <Notice error={error} />
       <form action={createTenantAction} className="card space-y-4 p-5">
-        <Field label="Shop name"><input name="name" required className="input" /></Field>
-        <Field label={`Subdomain (.${rootDomain()})`}><input name="slug" required pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" className="input" /></Field>
+        <Field label="Shop name"><Input name="name" required /></Field>
+        <Field label={`Subdomain (.${rootDomain()})`}><Input name="slug" required pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Owner name"><input name="ownerName" required className="input" /></Field>
-          <Field label="Owner phone"><input name="ownerPhone" className="input" /></Field>
+          <Field label="Owner name"><Input name="ownerName" required /></Field>
+          <Field label="Owner phone"><Input name="ownerPhone" /></Field>
         </div>
-        <Field label="Owner email"><input name="ownerEmail" type="email" required className="input" /></Field>
+        <Field label="Owner email"><Input name="ownerEmail" type="email" required /></Field>
         <Field label="Plan">
-          <select name="planId" defaultValue="starter" className="input">
+          <Select name="planId" defaultValue="starter">
             {list.map((p) => <option key={p.id} value={p.id}>{p.name}: {taka(p.monthlyPrice)}/mo, sign-up {taka(p.signupFee)}</option>)}
-          </select>
+          </Select>
         </Field>
-        <button className="btn btn-primary">Create shop</button>
+        <Button primary type="submit">Create shop</Button>
       </form>
     </div>
   );

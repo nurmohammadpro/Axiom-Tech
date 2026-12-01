@@ -6,7 +6,7 @@ import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
 import { createPlanAction, deletePlanAction, updatePlanAction } from "../actions";
 import { SubmitButton } from "../submit-button";
-import { Field, Notice } from "../../ui";
+import { Field, Input, Notice } from "../../ui";
 
 function FeatureCheckboxes({ features }: { features: string[] }) {
   return (
@@ -45,12 +45,12 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           <summary className="cursor-pointer text-sm font-bold">New plan</summary>
           <form action={createPlanAction} className="mt-4 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Name"><input name="name" required minLength={2} maxLength={30} className="input" placeholder="e.g. Enterprise" /></Field>
-              <Field label="Sort order (empty = last)"><input name="sortOrder" type="number" min={0} className="input" /></Field>
-              <Field label="Monthly price"><input name="monthlyPrice" type="number" min={0} required className="input" /></Field>
-              <Field label="Sign-up fee"><input name="signupFee" type="number" min={0} required className="input" /></Field>
-              <Field label="Staff seats (empty = unlimited)"><input name="maxStaff" type="number" min={0} className="input" /></Field>
-              <Field label="Warehouses (empty = unlimited)"><input name="maxWarehouses" type="number" min={0} className="input" /></Field>
+              <Field label="Name"><Input name="name" required minLength={2} maxLength={30} placeholder="e.g. Enterprise" /></Field>
+              <Field label="Sort order (empty = last)"><Input name="sortOrder" type="number" min={0} /></Field>
+              <Field label="Monthly price"><Input name="monthlyPrice" type="number" min={0} required /></Field>
+              <Field label="Sign-up fee"><Input name="signupFee" type="number" min={0} required /></Field>
+              <Field label="Staff seats (empty = unlimited)"><Input name="maxStaff" type="number" min={0} /></Field>
+              <Field label="Warehouses (empty = unlimited)"><Input name="maxWarehouses" type="number" min={0} /></Field>
             </div>
             <details>
               <summary className="cursor-pointer text-xs font-semibold" style={{ color: "var(--muted-foreground)" }}>Features</summary>
@@ -72,14 +72,14 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
                 <h2 className="text-base font-bold">{p.name}</h2>
                 <span className="text-xs" style={{ color: "var(--muted-foreground)" }}>{shops} shop{shops === 1 ? "" : "s"}</span>
               </div>
-              <Field label="Name"><input name="name" defaultValue={p.name} disabled={!editable} required minLength={2} className="input" /></Field>
-              <Field label="Monthly price"><input name="monthlyPrice" defaultValue={p.monthlyPrice} disabled={!editable} className="input" /></Field>
-              <Field label="Sign-up fee"><input name="signupFee" defaultValue={p.signupFee} disabled={!editable} className="input" /></Field>
+              <Field label="Name"><Input name="name" defaultValue={p.name} disabled={!editable} required minLength={2} /></Field>
+              <Field label="Monthly price"><Input name="monthlyPrice" defaultValue={p.monthlyPrice} disabled={!editable} /></Field>
+              <Field label="Sign-up fee"><Input name="signupFee" defaultValue={p.signupFee} disabled={!editable} /></Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Staff seats"><input name="maxStaff" defaultValue={p.maxStaff ?? ""} placeholder="Unlimited" disabled={!editable} className="input" /></Field>
-                <Field label="Warehouses"><input name="maxWarehouses" defaultValue={p.maxWarehouses ?? ""} placeholder="Unlimited" disabled={!editable} className="input" /></Field>
+                <Field label="Staff seats"><Input name="maxStaff" defaultValue={p.maxStaff ?? ""} placeholder="Unlimited" disabled={!editable} /></Field>
+                <Field label="Warehouses"><Input name="maxWarehouses" defaultValue={p.maxWarehouses ?? ""} placeholder="Unlimited" disabled={!editable} /></Field>
               </div>
-              <Field label="Sort order"><input name="sortOrder" defaultValue={p.sortOrder} type="number" min={0} disabled={!editable} className="input" /></Field>
+              <Field label="Sort order"><Input name="sortOrder" defaultValue={p.sortOrder} type="number" min={0} disabled={!editable} /></Field>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={p.isActive} disabled={!editable} /> Available for new shops</label>
               {editable ? (
                 <details>

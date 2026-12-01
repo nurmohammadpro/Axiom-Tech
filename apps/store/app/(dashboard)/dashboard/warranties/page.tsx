@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Card as UICard } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/search-input";
+import { NativeInput, NativeSelect, NativeTextarea } from "@/components/ui/native-controls";
 import Link from "next/link";
 import { confirmDialog } from "@/components/confirm-host";
 import { TabStrip } from "@/components/dashboard/tab-strip";
@@ -85,7 +86,7 @@ function OverviewTab() {
         />
         <div className="flex items-center gap-1">
           {STATUS_OPTIONS.map((s) => (
-            <button
+            <Button
               key={s.value}
               onClick={() => {
                 setStatusFilter(statusFilter === s.value ? "" : s.value);
@@ -99,7 +100,7 @@ function OverviewTab() {
               }
             >
               {s.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -236,7 +237,7 @@ function ClaimsTab() {
         />
         <div className="flex items-center gap-1">
           {CLAIM_STATUS_OPTIONS.map((s) => (
-            <button
+            <Button
               key={s.value}
               onClick={() => {
                 setStatusFilter(statusFilter === s.value ? "" : s.value);
@@ -250,7 +251,7 @@ function ClaimsTab() {
               }
             >
               {s.label}
-            </button>
+            </Button>
           ))}
         </div>
         <Button size="sm" onClick={() => setShowNewClaim(true)}>
@@ -412,7 +413,7 @@ function ClaimRow({
                   <label className="text-xs text-muted-foreground">Update Status</label>
                   <div className="mt-1 flex gap-1">
                     {CLAIM_STATUS_OPTIONS.map((s) => (
-                      <button
+                      <Button
                         key={s.value}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -427,7 +428,7 @@ function ClaimRow({
                         }
                       >
                         {s.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -503,7 +504,7 @@ function NewClaimForm({ onClose }: { onClose: () => void }) {
         <label className="grid gap-1.5 rounded border border-border p-3 text-sm">
           <span className="text-xs text-muted-foreground">IMEI / Serial / Unit Code</span>
           <div className="flex gap-2">
-            <input
+            <NativeInput
               value={unitCode}
               onChange={(e) => setUnitCode(e.target.value)}
               placeholder="Scan or type…"
@@ -534,7 +535,7 @@ function NewClaimForm({ onClose }: { onClose: () => void }) {
         </label>
         <label className="grid gap-1.5 rounded border border-border p-3 text-sm">
           <span className="text-xs text-muted-foreground">Issue Description *</span>
-          <textarea
+          <NativeTextarea
             value={issue}
             onChange={(e) => setIssue(e.target.value)}
             placeholder="Describe the problem…"
@@ -544,7 +545,7 @@ function NewClaimForm({ onClose }: { onClose: () => void }) {
         </label>
         <label className="grid gap-1.5 rounded border border-border p-3 text-sm">
           <span className="text-xs text-muted-foreground">Intake Condition</span>
-          <input
+          <NativeInput
             value={intakeCondition}
             onChange={(e) => setIntakeCondition(e.target.value)}
             placeholder="e.g. Cracked screen, water damage"
@@ -749,7 +750,7 @@ function PolicyForm({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium mb-1">Policy Name</label>
-          <input
+          <NativeInput
             type="text"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -761,7 +762,7 @@ function PolicyForm({
         <div className="grid grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Duration Value</label>
-            <input
+            <NativeInput
               type="number"
               value={formData.durationValue}
               onChange={(e) =>
@@ -774,7 +775,7 @@ function PolicyForm({
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Duration Unit</label>
-            <select
+            <NativeSelect
               value={formData.durationUnit}
               onChange={(e) => setFormData({ ...formData, durationUnit: e.target.value })}
               className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
@@ -782,11 +783,11 @@ function PolicyForm({
               <option value="days">Days</option>
               <option value="months">Months</option>
               <option value="years">Years</option>
-            </select>
+            </NativeSelect>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Coverage Type</label>
-            <select
+            <NativeSelect
               value={formData.coverageType}
               onChange={(e) => setFormData({ ...formData, coverageType: e.target.value })}
               className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
@@ -794,13 +795,13 @@ function PolicyForm({
               <option value="standard">Standard</option>
               <option value="extended">Extended</option>
               <option value="premium">Premium</option>
-            </select>
+            </NativeSelect>
           </div>
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-1">Terms & Conditions</label>
-          <textarea
+          <NativeTextarea
             value={formData.terms}
             onChange={(e) => setFormData({ ...formData, terms: e.target.value })}
             className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
@@ -810,7 +811,7 @@ function PolicyForm({
 
         <div>
           <label className="block text-sm font-medium mb-1">Exclusions</label>
-          <textarea
+          <NativeTextarea
             value={formData.exclusions}
             onChange={(e) => setFormData({ ...formData, exclusions: e.target.value })}
             className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm"
@@ -819,7 +820,7 @@ function PolicyForm({
         </div>
 
         <div className="flex items-center gap-2">
-          <input
+          <NativeInput
             type="checkbox"
             id="active"
             checked={formData.active}

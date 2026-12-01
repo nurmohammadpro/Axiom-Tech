@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { logoutAction } from "@/app/(admin)/actions";
+import { Button } from "@/app/ui";
 
 type Item = { to: string; label: string; icon: React.ComponentType<{ size?: number; className?: string }> };
 
@@ -123,21 +124,23 @@ export function AdminShell({
               <span className="ml-2 text-[10px] uppercase tracking-widest text-muted-foreground">Admin</span>
             </div>
           )}
-          <button
+          <Button
+            type="button"
             onClick={toggleCollapsed}
             className="hidden h-7 w-7 shrink-0 place-items-center rounded-sm text-muted-foreground hover:bg-surface hover:text-foreground md:grid"
             aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
             title={rail ? "Expand sidebar" : "Collapse sidebar"}
           >
             {rail ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
             onClick={() => setMobileNavOpen(false)}
             className="ml-auto grid h-7 w-7 place-items-center text-muted-foreground hover:text-foreground md:hidden"
             aria-label="Close navigation"
           >
             <X size={15} />
-          </button>
+          </Button>
         </div>
 
         <nav className="flex-1 overflow-y-auto py-2">
@@ -180,7 +183,8 @@ export function AdminShell({
 
         <div className="border-t border-border p-3">
           <div className="flex items-center gap-2 relative">
-            <button
+            <Button
+              type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               title={rail ? user.name : undefined}
               className={
@@ -200,7 +204,7 @@ export function AdminShell({
                   <ChevronUp size={11} className="text-muted-foreground shrink-0" />
                 </>
               )}
-            </button>
+            </Button>
             {menuOpen && (
               <div className="absolute left-0 bottom-full mb-2 w-48 z-50 border border-border bg-background py-1 text-sm shadow-sm">
                 <div className="border-b border-border px-3 py-2">
@@ -208,12 +212,12 @@ export function AdminShell({
                   <div className="text-xs text-muted-foreground">{user.email}</div>
                 </div>
                 <form action={logoutAction}>
-                  <button
+                  <Button
                     type="submit"
                     className="flex w-full items-center gap-2 px-3 py-1.5 text-muted-foreground hover:bg-surface hover:text-foreground"
                   >
                     <LogOut size={13} /> Sign out
-                  </button>
+                  </Button>
                 </form>
               </div>
             )}
@@ -223,13 +227,14 @@ export function AdminShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-border bg-background px-4">
-          <button
+          <Button
+            type="button"
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
             className="grid h-8 w-8 shrink-0 place-items-center text-muted-foreground hover:text-foreground md:hidden"
             aria-label="Toggle navigation"
           >
             {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
-          </button>
+          </Button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span>Axiom Tech</span>

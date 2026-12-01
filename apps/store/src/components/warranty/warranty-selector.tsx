@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Shield } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface WarrantyPolicy {
   id: number;
@@ -45,19 +46,18 @@ export function WarrantySelector({
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <Shield size={16} className="text-muted-foreground" />
-        <select
-          value={value ?? ""}
-          onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
-          disabled={disabled || isLoading}
-          className="rounded-md flex-1 border border-border bg-background px-2 py-1.5 text-sm outline-none transition-colors hover:border-border/80 focus:border-foreground/80 disabled:opacity-50"
-        >
-          <option value="">{placeholder}</option>
-          {policies.map((policy) => (
-            <option key={policy.id} value={policy.id}>
-              {policy.name} ({formatDuration(policy)})
-            </option>
-          ))}
-        </select>
+        <Select value={value?.toString() ?? ""} onValueChange={(v) => onChange(v ? Number(v) : null)} disabled={disabled || isLoading}>
+          <SelectTrigger className="flex-1">
+            <SelectValue placeholder={placeholder} />
+          </SelectTrigger>
+          <SelectContent>
+            {policies.map((policy) => (
+              <SelectItem key={policy.id} value={policy.id.toString()}>
+                {policy.name} ({formatDuration(policy)})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {showSummary && selectedPolicy && (

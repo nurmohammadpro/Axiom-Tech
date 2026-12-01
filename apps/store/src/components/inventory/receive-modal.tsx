@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/dashboard/dashboard-shell";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -348,7 +350,7 @@ export function ReceiveModal({
           {/* Batch rate: stored on the batch and used for FIFO cost snapshotting */}
           <div>
             <label className="text-xs font-medium text-muted-foreground">Batch unit cost (৳)</label>
-            <input
+            <Input
               type="number"
               value={batchUnitCost}
               onChange={(e) => setBatchUnitCost(e.target.value)}
@@ -410,7 +412,7 @@ export function ReceiveModal({
                 </div>
 
                 <div className="flex gap-2">
-                  <input
+                  <Input
                     type="text"
                     value={scanInput}
                     onChange={(e) => setScanInput(e.target.value)}
@@ -493,28 +495,28 @@ export function ReceiveModal({
                     </div>
                     {units.map((u) => (
                       <div key={u.id} className="grid grid-cols-[1fr_1fr_1fr_80px_80px_80px_80px_80px_32px] gap-2">
-                        <input
+                        <Input
                           type="text"
                           value={u.imei1}
                           onChange={(e) => updateUnit(u.id, { imei1: e.target.value })}
                           placeholder="IMEI 1"
                           className="rounded border border-border bg-background px-2 py-1 text-xs font-mono"
                         />
-                        <input
+                        <Input
                           type="text"
                           value={u.imei2}
                           onChange={(e) => updateUnit(u.id, { imei2: e.target.value })}
                           placeholder="IMEI 2"
                           className="rounded border border-border bg-background px-2 py-1 text-xs font-mono"
                         />
-                        <input
+                        <Input
                           type="text"
                           value={u.serial}
                           onChange={(e) => updateUnit(u.id, { serial: e.target.value })}
                           placeholder="Serial"
                           className="rounded border border-border bg-background px-2 py-1 text-xs font-mono"
                         />
-                        <input
+                        <Input
                           type="number"
                           value={u.batteryHealth}
                           onChange={(e) => updateUnit(u.id, { batteryHealth: e.target.value })}
@@ -539,21 +541,21 @@ export function ReceiveModal({
                             <SelectItem value="Bad (Issues)">Bad (Issues)</SelectItem>
                           </SelectContent>
                         </Select>
-                        <input
+                        <Input
                           type="text"
                           value={u.specs.RAM}
                           onChange={(e) => updateUnit(u.id, { specs: { ...u.specs, RAM: e.target.value } })}
                           placeholder="RAM"
                           className="rounded border border-border bg-background px-2 py-1 text-xs"
                         />
-                        <input
+                        <Input
                           type="text"
                           value={u.specs.Storage}
                           onChange={(e) => updateUnit(u.id, { specs: { ...u.specs, Storage: e.target.value } })}
                           placeholder="Storage"
                           className="rounded border border-border bg-background px-2 py-1 text-xs"
                         />
-                        <input
+                        <Input
                           type="text"
                           value={u.specs.Color}
                           onChange={(e) => updateUnit(u.id, { specs: { ...u.specs, Color: e.target.value } })}
@@ -586,7 +588,7 @@ export function ReceiveModal({
                 <p className="text-xs text-muted-foreground">
                   Paste IMEIs one per line, or comma-separated. Format: IMEI1, IMEI2, Serial, Battery%, Condition, RAM, Storage, Color (all after Serial are optional).
                 </p>
-                <textarea
+                <Textarea
                   value={pasteText}
                   onChange={(e) => setPasteText(e.target.value)}
                   placeholder={"353456789012345|353456789012346|ABC123|95|New|8GB|128GB|Black\n353456789012347|353456789012348|DEF456|88|Good (90-95)|6GB|64GB|Blue"}

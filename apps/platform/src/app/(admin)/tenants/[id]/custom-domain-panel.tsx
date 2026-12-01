@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Globe, Loader2, ShieldCheck, Trash2 } from "lucide-react";
+import { Button, Input } from "../../../ui";
 
 export interface DomainState {
   domain: string | null;
@@ -107,27 +108,27 @@ export function CustomDomainPanel({
           {canManage && (
             <div className="flex gap-2">
               {state.status !== "verified" && (
-                <button onClick={verify} disabled={busy !== null} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs hover:bg-surface disabled:opacity-50">
+                <Button onClick={verify} disabled={busy !== null} className="px-2 py-1 text-xs">
                   {busy === "verify" ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />} Verify DNS
-                </button>
+                </Button>
               )}
-              <button onClick={remove} disabled={busy !== null} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-danger-foreground hover:bg-danger-subtle disabled:opacity-50">
+              <Button onClick={remove} disabled={busy !== null} className="px-2 py-1 text-xs text-danger-foreground">
                 <Trash2 size={12} /> Release
-              </button>
+              </Button>
             </div>
           )}
         </div>
       ) : canManage ? (
         <div className="mt-3 flex gap-2">
-          <input
+          <Input
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
             placeholder="app.yourdomain.com"
-            className="h-9 w-64 rounded-md border border-input bg-transparent px-3 text-sm"
+            className="h-9 w-64"
           />
-          <button onClick={claim} disabled={busy !== null || !domain} className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50">
+          <Button primary onClick={claim} disabled={busy !== null || !domain} className="px-3 py-1.5 text-xs">
             {busy === "claim" ? <Loader2 size={12} className="animate-spin" /> : null} Claim domain
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="mt-3 text-xs text-muted-foreground">No custom domain.</div>

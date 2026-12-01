@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 
 export interface TabStripItem<K extends string = string> {
   key: K;
@@ -36,7 +37,8 @@ export function TabStrip<K extends string = string>({
           const Icon = t.icon;
           const isActive = t.key === active;
           return (
-            <button
+            <Button
+              variant="ghost"
               key={t.key}
               type="button"
               onClick={() => onChange(t.key)}
@@ -49,7 +51,7 @@ export function TabStrip<K extends string = string>({
             >
               {Icon && <Icon size={14} className="shrink-0" />}
               {t.label}
-            </button>
+            </Button>
           );
         })}
       </nav>
@@ -61,7 +63,8 @@ export function TabStrip<K extends string = string>({
         const Icon = t.icon;
         const isActive = t.key === active;
         return (
-          <button
+          <Button
+            variant="ghost"
             key={t.key}
             type="button"
             onClick={() => onChange(t.key)}
@@ -74,7 +77,7 @@ export function TabStrip<K extends string = string>({
           >
             {Icon && <Icon size={14} />}
             {t.label}
-          </button>
+          </Button>
         );
       })}
     </div>

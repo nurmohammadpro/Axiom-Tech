@@ -1,5 +1,3 @@
-import { randomBytes } from "node:crypto";
-
 export class DomainError extends Error {
   constructor(message: string) {
     super(message);
@@ -29,7 +27,7 @@ export function validateSlug(raw: string): string {
 }
 
 export function rootDomain(): string {
-  return (process.env.ROOT_DOMAIN || "axiom.appbrainer.tech").toLowerCase();
+  return (process.env.ROOT_DOMAIN || "localhost").toLowerCase();
 }
 
 /** Extract the shop slug from a request host, or null when it is not a shop host. */
@@ -85,5 +83,5 @@ export function domainChallengeName(domain: string): string {
 
 /** Generate the opaque TXT challenge value for a domain claim. */
 export function newDomainToken(): string {
-  return `axiom-domain-${randomBytes(12).toString("base64url")}`;
+  return `axiom-domain-${globalThis.crypto.randomUUID().replaceAll("-", "")}`;
 }

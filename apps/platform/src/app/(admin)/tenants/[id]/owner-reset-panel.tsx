@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { resetOwnerAction, type OwnerResetState } from "../../actions";
+import { Button } from "../../../ui";
 
 const initial: OwnerResetState = { ok: false };
 
@@ -29,7 +30,7 @@ export function OwnerResetPanel({ tenantId }: { tenantId: string }) {
       <p className="text-xs" style={{ color: "var(--muted-foreground)" }}>Creates a new temporary password for the shop owner. The current password stops working immediately and every signed-in user of this shop must sign in again.</p>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" /> I confirm the reset</label>
       {state.error && <p role="alert" className="text-sm" style={{ color: "var(--bad)" }}>{state.error}</p>}
-      <button className="btn" disabled={pending}>{pending ? "Resetting..." : "Reset password"}</button>
+      <Button type="submit" disabled={pending}>{pending ? "Resetting..." : "Reset password"}</Button>
     </form>
   );
 }

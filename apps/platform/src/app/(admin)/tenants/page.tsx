@@ -5,6 +5,7 @@ import { plans, tenants } from "@/db/schema";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/lib/session";
 import { ShopsTable, type ShopRow } from "./shops-table";
+import { Button, Card, Input, Select, controlStyles } from "../../ui";
 
 const STATUSES = ["trial", "active", "suspended", "cancelled"] as const;
 
@@ -34,17 +35,17 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {can(user.role, "tenant:create") && <Link href="/tenants/new" className="btn btn-primary">New shop</Link>}
+        {can(user.role, "tenant:create") && <Link href="/tenants/new" className={controlStyles.primaryButton}>New shop</Link>}
       </div>
       <form className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Search name, subdomain, email" className="input max-w-xs" />
-        <select name="status" defaultValue={status ?? ""} className="input max-w-[10rem]">
+        <Input name="q" defaultValue={q} placeholder="Search name, subdomain, email" className="max-w-xs" />
+        <Select name="status" defaultValue={status ?? ""} className="max-w-[10rem]">
           <option value="">All — except cancelled</option>
           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <button className="btn">Filter</button>
+        </Select>
+        <Button type="submit">Filter</Button>
       </form>
-      <div className="card">
+      <Card>
         <ShopsTable
           rows={rows.map(
             ({ t, plan }): ShopRow => ({
@@ -68,7 +69,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
             reset: can(user.role, "tenant:reset_owner"),
           }}
         />
-      </div>
+      </Card>
     </div>
   );
 }

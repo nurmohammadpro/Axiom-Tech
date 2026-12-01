@@ -8,7 +8,7 @@ import { listInvoices, type InvoiceFilter } from "@/lib/invoices";
 import { can } from "@/lib/rbac";
 import { getCurrentUser } from "@/lib/session";
 import { generateInvoicesAction } from "../actions";
-import { Notice } from "../../ui";
+import { Button, Input, Notice, Select } from "../../ui";
 import { SubmitButton } from "../submit-button";
 import { InvoicesTable, type InvoiceRow } from "./invoices-table";
 
@@ -39,7 +39,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           <form action={generateInvoicesAction} className="no-print flex items-end gap-2">
             <div>
               <label className="label" htmlFor="cutoffDays">Generate for period ending within (days)</label>
-              <input id="cutoffDays" name="cutoffDays" type="number" min={1} max={60} defaultValue={7} className="input w-28" />
+              <Input id="cutoffDays" name="cutoffDays" type="number" min={1} max={60} defaultValue={7} className="w-28" />
             </div>
             <SubmitButton pendingLabel="Generating…">Generate monthly invoices</SubmitButton>
           </form>
@@ -68,13 +68,13 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         <form className="ml-auto flex items-center gap-2">
           {status && <input type="hidden" name="status" value={status} />}
           <label className="text-sm" style={{ color: "var(--muted-foreground)" }}>Shop</label>
-          <select name="shop" defaultValue={shop ?? ""} className="input w-56">
+          <Select name="shop" defaultValue={shop ?? ""} className="w-56">
             <option value="">All shops</option>
             {shops.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
-          </select>
-          <button className="btn" type="submit">Filter</button>
+          </Select>
+          <Button type="submit">Filter</Button>
         </form>
       </div>
 

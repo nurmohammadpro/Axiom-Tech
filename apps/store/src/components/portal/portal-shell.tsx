@@ -17,6 +17,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { useProfile } from "@/lib/hooks";
+import { Button } from "@/components/ui/button";
 
 const navItems = [
   { to: "/clientportal", label: "Overview", icon: LayoutDashboard },
@@ -120,12 +121,13 @@ export function PortalShell({
           </div>
         </nav>
         {mobileNavOpen && (
-          <button
+          <Button
+            type="button"
             onClick={() => setMobileNavOpen(false)}
             className="absolute right-4 top-4 grid h-8 w-8 place-items-center border border-border md:hidden"
           >
             <X size={16} />
-          </button>
+          </Button>
         )}
         {profile && (
           <div className="border-t border-border p-3">
@@ -149,13 +151,14 @@ export function PortalShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-border bg-background px-6">
-          <button
+          <Button
+            type="button"
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
             className="grid h-8 w-8 shrink-0 place-items-center border border-border md:hidden"
             aria-label="Toggle navigation"
           >
             {mobileNavOpen ? <X size={16} /> : <Menu size={16} />}
-          </button>
+          </Button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span>Axiom Tech</span>
@@ -172,7 +175,8 @@ export function PortalShell({
           </Link>
           {profile && (
             <div className="relative" ref={menuRef}>
-              <button
+              <Button
+                type="button"
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="rounded-md flex items-center gap-2 border border-border px-2 py-1 text-xs hover:bg-surface"
               >
@@ -181,7 +185,7 @@ export function PortalShell({
                 </div>
                 <span>{displayName}</span>
                 <ChevronDown size={11} className="text-muted-foreground" />
-              </button>
+              </Button>
               {menuOpen && (
                 <div className="rounded-md absolute right-0 top-full z-30 mt-1 w-48 border border-border bg-background py-1 text-sm shadow-sm">
                   <div className="border-b border-border px-3 py-2">
@@ -203,12 +207,13 @@ export function PortalShell({
                     <MapPin size={13} /> Addresses
                   </Link>
                   <hr className="my-1 border-border" />
-                  <button
+                  <Button
+                    type="button"
                     onClick={signOut}
                     className="flex w-full items-center gap-2 px-3 py-1.5 text-muted-foreground hover:bg-surface hover:text-foreground"
                   >
                     <LogOut size={13} /> Sign out
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

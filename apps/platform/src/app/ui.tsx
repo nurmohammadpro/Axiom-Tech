@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { ReactNode } from "react";
 
 /** Status → token classes; same palette roles the store dashboard uses for alerts. */
@@ -15,6 +16,41 @@ const TONE: Record<string, string> = {
   failed: "bg-red-50 text-red-700",
   overdue: "bg-red-50 text-red-700",
 };
+
+const controlBase =
+  "border border-border bg-card text-sm outline-none transition-colors focus:border-foreground/80 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
+
+export const controlStyles = {
+  input: `${controlBase} w-full rounded-md px-3 py-2`,
+  select: `${controlBase} w-full rounded-md px-3 py-2`,
+  button: "inline-flex items-center justify-center rounded-md border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50",
+  primaryButton: "inline-flex items-center justify-center rounded-md border border-primary bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50",
+} as const;
+
+export const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
+  ({ className = "", ...props }, ref) => <input ref={ref} className={`${controlStyles.input} ${className}`} {...props} />,
+);
+Input.displayName = "PlatformInput";
+
+export const Select = React.forwardRef<HTMLSelectElement, React.ComponentProps<"select">>(
+  ({ className = "", ...props }, ref) => <select ref={ref} className={`${controlStyles.select} ${className}`} {...props} />,
+);
+Select.displayName = "PlatformSelect";
+
+export const Button = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean }>(
+  ({ primary = false, className = "", ...props }, ref) => (
+    <button ref={ref} className={`${primary ? controlStyles.primaryButton : controlStyles.button} ${className}`} {...props} />
+  ),
+);
+Button.displayName = "PlatformButton";
+
+export function Card({ className = "", ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={`rounded-lg border border-border bg-card ${className}`} {...props} />;
+}
+
+export function Muted({ className = "", ...props }: React.HTMLAttributes<HTMLElement>) {
+  return <span className={`text-muted-foreground ${className}`} {...props} />;
+}
 
 export function Badge({ value }: { value: string }) {
   const tone = TONE[value] ?? TONE.pending;
@@ -39,7 +75,7 @@ export function Notice({ ok, error }: { ok?: string; error?: string }) {
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <span className="label">{label}</span>
+      <label className="label">{label}</label>
       {children}
     </div>
   );

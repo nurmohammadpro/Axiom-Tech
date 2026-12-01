@@ -3,6 +3,8 @@
 import { Fragment, useRef } from "react";
 import { Plus, X } from "lucide-react";
 import { luhnValid, normalizeImei } from "@/lib/imei";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export interface UnitRow {
   id: number;
@@ -104,19 +106,19 @@ export function UnitGrid({ rows, onChange }: { rows: UnitRow[]; onChange: (rows:
         <span />
         {rows.map((r) => (
           <Fragment key={r.id}>
-            <input value={r.imei1} onChange={(e) => update(r.id, "imei1", e.target.value)} onPaste={handlePaste} placeholder="IMEI 1" className={inputCls} />
-            <input value={r.imei2} onChange={(e) => update(r.id, "imei2", e.target.value)} placeholder="IMEI 2 (optional)" className={inputCls} />
-            <input value={r.serial} onChange={(e) => update(r.id, "serial", e.target.value)} placeholder="Serial (optional)" className={inputCls} />
-            <input type="number" min={0} max={100} value={r.batteryHealth} onChange={(e) => update(r.id, "batteryHealth", e.target.value)} placeholder="0-100" className={inputCls} />
-            <button type="button" onClick={() => removeRow(r.id)} className="text-muted-foreground hover:text-sale" aria-label="Remove unit">
+            <Input value={r.imei1} onChange={(e) => update(r.id, "imei1", e.target.value)} onPaste={handlePaste} placeholder="IMEI 1" className={inputCls} />
+            <Input value={r.imei2} onChange={(e) => update(r.id, "imei2", e.target.value)} placeholder="IMEI 2 (optional)" className={inputCls} />
+            <Input value={r.serial} onChange={(e) => update(r.id, "serial", e.target.value)} placeholder="Serial (optional)" className={inputCls} />
+            <Input type="number" min={0} max={100} value={r.batteryHealth} onChange={(e) => update(r.id, "batteryHealth", e.target.value)} placeholder="0-100" className={inputCls} />
+            <Button type="button" variant="ghost" size="icon" onClick={() => removeRow(r.id)} className="text-muted-foreground hover:text-sale" aria-label="Remove unit">
               <X size={13} />
-            </button>
+            </Button>
           </Fragment>
         ))}
       </div>
-      <button type="button" onClick={addRow} className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+      <Button type="button" variant="ghost" size="sm" onClick={addRow} className="mt-2 px-0 text-xs text-muted-foreground hover:text-foreground">
         <Plus size={12} /> Add unit
-      </button>
+      </Button>
       <p className="mt-1 text-xs text-muted-foreground">
         Each unit needs at least one identifier (IMEI 1, IMEI 2, or Serial Number). Paste multiple lines to batch-add. IMEIs must be valid 15-digit numbers.
       </p>

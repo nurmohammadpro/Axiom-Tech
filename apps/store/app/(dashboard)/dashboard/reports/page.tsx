@@ -16,6 +16,7 @@ import {
 import { bdt } from "@/lib/utils";
 import { generatePDF, downloadCSV, bdtPDF, type StoreInfo } from "@/lib/pdf-utils";
 import { printReceipt, type ReceiptData } from "@/lib/receipt";
+import { Button } from "@/components/ui/button";
 import {
   ChevronDown,
   ChevronRight,
@@ -302,7 +303,7 @@ export default function Reports() {
             <span className="ml-auto text-xs text-muted-foreground">
               {filteredOrders.length} order{filteredOrders.length !== 1 ? "s" : ""}
             </span>
-            <button
+            <Button
               onClick={() => {
                 if (filteredOrders.length === 0) {
                   toast.error("No orders to export");
@@ -342,8 +343,8 @@ export default function Reports() {
               className="rounded-md ml-2 flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
             >
               <Download size={12} /> PDF
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 if (filteredOrders.length === 0) {
                   toast.error("No orders to export");
@@ -366,7 +367,7 @@ export default function Reports() {
               className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
             >
               <Download size={12} /> CSV
-            </button>
+            </Button>
           </div>
 
           <SortableTable
@@ -477,7 +478,7 @@ export default function Reports() {
             <span className="ml-auto text-xs text-muted-foreground">
               {filteredSales.length} sale{filteredSales.length !== 1 ? "s" : ""}
             </span>
-            <button
+            <Button
               onClick={() => {
                 if (filteredSales.length === 0) {
                   toast.error("No sales to export");
@@ -521,8 +522,8 @@ export default function Reports() {
               className="rounded-md ml-2 flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
             >
               <Download size={12} /> PDF
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 if (filteredSales.length === 0) {
                   toast.error("No sales to export");
@@ -558,7 +559,7 @@ export default function Reports() {
               className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
             >
               <Download size={12} /> CSV
-            </button>
+            </Button>
           </div>
 
           <SortableTable
@@ -630,7 +631,7 @@ export default function Reports() {
                   const open = expanded.has(row.id);
                   return (
                     <div className="flex items-center justify-end gap-2">
-                      <button
+                      <Button
                         onClick={(e) => {
                           e.stopPropagation();
                           handlePrintPosReceipt(row.sale);
@@ -639,8 +640,8 @@ export default function Reports() {
                         title="Print receipt"
                       >
                         <Printer size={12} />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         onClick={(e) => {
                           e.stopPropagation();
                           toggle(row.id);
@@ -654,7 +655,7 @@ export default function Reports() {
                             <ChevronRight size={14} />
                           )
                         ) : null}
-                      </button>
+                      </Button>
                     </div>
                   );
                 },
@@ -730,7 +731,7 @@ export default function Reports() {
             <span className="ml-auto" />
             {byWarehouse.length > 0 && (
               <>
-                <button
+                <Button
                   onClick={() => {
                     generatePDF({
                       title: "Warehouse Report",
@@ -760,8 +761,8 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> PDF
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     downloadCSV(
                       ["Warehouse", "Revenue", "Orders"],
@@ -773,7 +774,7 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> CSV
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -790,7 +791,7 @@ export default function Reports() {
                   {byWarehouse.map((w) => {
                     const active = warehouseSelected === w.warehouse;
                     return (
-                      <button
+                      <Button
                         key={w.warehouse}
                         onClick={() => !scopedLocation && setWarehouseFilter(w.warehouse)}
                         className={
@@ -808,7 +809,7 @@ export default function Reports() {
                         </div>
                         <div className="mt-1 text-lg font-semibold">{bdt(w.revenue)}</div>
                         <div className="text-xs text-muted-foreground">{w.orders} orders</div>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -878,7 +879,7 @@ export default function Reports() {
                   </span>
                   {filteredInventory.length > 0 && (
                     <>
-                      <button
+                      <Button
                         onClick={() => {
                           generatePDF({
                             title: "Inventory Report",
@@ -947,8 +948,8 @@ export default function Reports() {
                         className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                       >
                         <Download size={12} /> PDF
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         onClick={() => {
                           downloadCSV(
                             [
@@ -978,7 +979,7 @@ export default function Reports() {
                         className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                       >
                         <Download size={12} /> CSV
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>
@@ -1143,7 +1144,7 @@ export default function Reports() {
             </span>
             {customers.length > 0 && (
               <>
-                <button
+                <Button
                   onClick={() => {
                     const sorted = [...customers].sort(
                       (a: any, b: any) => Number(b.totalSpent || 0) - Number(a.totalSpent || 0),
@@ -1197,8 +1198,8 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> PDF
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     const sorted = [...customers].sort(
                       (a: any, b: any) => Number(b.totalSpent || 0) - Number(a.totalSpent || 0),
@@ -1220,7 +1221,7 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> CSV
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -1358,7 +1359,7 @@ export default function Reports() {
               <div className="mt-3 flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">{range.label}</span>
                 <span className="ml-auto" />
-                <button
+                <Button
                   onClick={() => {
                     generatePDF({
                       title: "Profit & Loss Report",
@@ -1381,8 +1382,8 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> PDF
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     downloadCSV(
                       ["Metric", "Amount"],
@@ -1394,7 +1395,7 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> CSV
-                </button>
+                </Button>
               </div>
 
               <div className="mt-3">
@@ -1466,7 +1467,7 @@ export default function Reports() {
             <span className="ml-auto" />
             {reportReturns.length > 0 && (
               <>
-                <button
+                <Button
                   onClick={() => {
                     generatePDF({
                       title: "Returns Report",
@@ -1499,8 +1500,8 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> PDF
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     downloadCSV(
                       [
@@ -1532,7 +1533,7 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> CSV
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -1641,7 +1642,7 @@ export default function Reports() {
             </span>
             {staff.length > 0 && (
               <>
-                <button
+                <Button
                   onClick={() => {
                     const staffData = staff.map((s: any) => {
                       const cashierSales = posSales.filter((ps) => ps.cashierId === s.userId);
@@ -1689,8 +1690,8 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> PDF
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     const staffData = staff.map((s: any) => {
                       const cashierSales = posSales.filter((ps) => ps.cashierId === s.userId);
@@ -1713,7 +1714,7 @@ export default function Reports() {
                   className="rounded-md flex items-center gap-1 border border-border bg-background px-2.5 py-1 text-xs hover:bg-surface"
                 >
                   <Download size={12} /> CSV
-                </button>
+                </Button>
               </>
             )}
           </div>

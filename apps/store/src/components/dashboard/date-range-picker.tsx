@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Calendar } from "lucide-react";
 import { RANGE_PRESETS, resolveRange, type DateRange } from "@/lib/date-range";
 import { FilterChips } from "@/components/ui/filter-chips";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 /** Preset chips + a custom from/to pair. Fully controlled by the parent's DateRange. */
 export function DateRangePicker({
@@ -38,25 +40,28 @@ export function DateRangePicker({
 
       {showCustom && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <input
+          <Input
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="rounded-md border border-border bg-background px-2 py-1 text-xs"
+            className="h-8 w-auto px-2 py-1 text-xs"
           />
           <span className="text-xs text-muted-foreground">→</span>
-          <input
+          <Input
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className="rounded-md border border-border bg-background px-2 py-1 text-xs"
+            className="h-8 w-auto px-2 py-1 text-xs"
           />
-          <button
+          <Button
+            type="button"
+            size="sm"
+            variant="default"
             onClick={() => onChange(resolveRange("custom", { from, to }))}
-            className="rounded-md border border-primary bg-primary px-2.5 py-1 text-xs text-primary-foreground hover:bg-primary/90"
+            className="px-2.5 py-1 text-xs"
           >
             Apply
-          </button>
+          </Button>
         </div>
       )}
 

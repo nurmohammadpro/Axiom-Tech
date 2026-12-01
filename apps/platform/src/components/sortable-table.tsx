@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo, Fragment, type ReactNode } from "react";
+import { Button, Select } from "@/app/ui";
 
 type SortDirection = "asc" | "desc" | null;
 
@@ -214,32 +215,35 @@ export function SortableTable<T extends Record<string, any>>({
               <>
                 <span className="font-semibold">{selectedSet.size} selected</span>
                 {selectionToolbar?.(selectedSet.size)}
-                <button
+                <Button
+                  type="button"
                   onClick={clearSelection}
                   className="text-xs text-muted-foreground underline hover:text-foreground"
                 >
                   Clear
-                </button>
+                </Button>
               </>
             )}
           </div>
           <div className="relative flex items-center gap-2">
             {columns.some((c) => hiddenColumns.has(c.key)) && (
-              <button
+              <Button
+                type="button"
                 onClick={() => setHiddenColumns(new Set())}
                 className="text-xs text-muted-foreground underline hover:text-foreground"
               >
                 Reset hidden columns
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              type="button"
               ref={settingsButtonRef}
               onClick={() => setSettingsOpen((v) => !v)}
               className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs hover:bg-surface"
               aria-label="Table settings"
             >
               Columns
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -362,33 +366,35 @@ export function SortableTable<T extends Record<string, any>>({
             </span>
             <div className="flex items-center gap-2">
               <span>Rows per page</span>
-              <select
+              <Select
                 value={pageSize}
                 onChange={() => setPage(1)}
                 className="h-7 border border-border bg-background px-1 text-xs"
                 aria-label="Rows per page"
               >
                 <option value={pageSize}>{pageSize}</option>
-              </select>
-              <button
+              </Select>
+              <Button
+                type="button"
                 onClick={() => setPage((v) => Math.max(1, v - 1))}
                 disabled={safePage <= 1}
                 className="border border-border px-2 py-1 hover:bg-surface disabled:opacity-40"
                 aria-label="Previous page"
               >
                 ‹
-              </button>
+              </Button>
               <span className="text-foreground">
                 {safePage} / {pageCount}
               </span>
-              <button
+              <Button
+                type="button"
                 onClick={() => setPage((v) => Math.min(pageCount, v + 1))}
                 disabled={safePage >= pageCount}
                 className="border border-border px-2 py-1 hover:bg-surface disabled:opacity-40"
                 aria-label="Next page"
               >
                 ›
-              </button>
+              </Button>
             </div>
           </div>
         )}
