@@ -6,14 +6,14 @@ import { db } from "@/db";
 import { sql } from "drizzle-orm";
 import { SwRegister } from "@/components/sw-register";
 import { Toaster } from "@/components/ui/sonner";
+import { APP_NAME, APP_TAGLINE } from "@/lib/app-config";
 import "@/styles.css";
 
-const APP_NAME = "Axiom Tech";
-const DESCRIPTION = "Inventory, POS and sales management for tech shops.";
+const DESCRIPTION = APP_TAGLINE;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || `https://${process.env.ROOT_DOMAIN || "axiom.appbrainer.tech"}`),
-  title: { default: APP_NAME, template: "%s · Axiom Tech" },
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: DESCRIPTION,
   manifest: "/manifest.webmanifest",
   applicationName: APP_NAME,
